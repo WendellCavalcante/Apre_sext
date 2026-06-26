@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal do Aluno CEUB — Redesign</title>
+
+  <!-- Font Awesome para ícones -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+  <style>
+    /* =============================================
+       RESET E BASE
+    ============================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #F3F4F6;
+      color: #111827;
+      min-height: 100vh;
+    }
+
+    /* =============================================
+       VARIÁVEIS DE COR — Identidade CEUB
+    ============================================= */
+    :root {
+      --roxo-escuro:  #4C1D95;
+      --roxo-medio:   #5B21B6;
+      --roxo-claro:   #7C3AED;
+      --roxo-bg:      #EDE9FE;
+      --roxo-border:  #C4B5FD;
+
+      --verde:        #059669;
+      --verde-bg:     #D1FAE5;
+      --verde-text:   #065F46;
+
+      --amarelo:      #D97706;
+      --amarelo-bg:   #FEF3C7;
+      --amarelo-text: #78350F;
+
+      --vermelho:     #DC2626;
+      --vermelho-bg:  #FEF2F2;
+      --vermelho-text:#7F1D1D;
+
+      --azul-bg:      #DBEAFE;
+      --azul-text:    #1E3A8A;
+
+      --cinza-0:      #FFFFFF;
+      --cinza-1:      #F9FAFB;
+      --cinza-2:      #F3F4F6;
+      --cinza-border: #E5E7EB;
+      --cinza-texto:  #6B7280;
+      --cinza-muted:  #9CA3AF;
+    }
+
+    /* =============================================
+       LAYOUT PRINCIPAL
+    ============================================= */
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* =============================================
+       NAVBAR — Barra superior fixa
+    ============================================= */
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      height: 56px;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--cinza-border);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      flex-shrink: 0;
+      z-index: 100;
+    }
+
+    /* Logo CEUB na navbar */
+    .logo {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--roxo-escuro);
+    }
+
+    .logo span {
+      color: var(--roxo-claro);
+    }
+
+    /* Lado direito da navbar */
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* Botão de notificação com badge */
+    .notif-btn {
+      position: relative;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--cinza-texto);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      padding: 4px;
+      border-radius: 8px;
+      transition: color 0.2s;
+    }
+
+    .notif-btn:hover {
+      color: var(--roxo-medio);
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: -4px;
+      right: -6px;
+      background: var(--vermelho);
+      color: white;
+      font-size: 9px;
+      font-weight: 700;
+      border-radius: 9px;
+      min-width: 16px;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    /* Avatar do usuário */
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--roxo-escuro);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: white;
+      cursor: pointer;
+    }
+
+    .user-info {
+      text-align: right;
+    }
+
+    .user-info .nome {
+      font-size: 13px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .user-info .curso {
+      font-size: 11px;
+      color: var(--cinza-texto);
+    }
+
+    /* =============================================
+       LAYOUT DE DUAS COLUNAS (sidebar + conteúdo)
+    ============================================= */
+    .layout {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* =============================================
+       SIDEBAR — Menu lateral esquerdo
+    ============================================= */
+    .sidebar {
+      width: 210px;
+      background: #FFFFFF;
+      border-right: 1px solid var(--cinza-border);
+      flex-shrink: 0;
+      overflow-y: auto;
+      padding: 16px 10px;
+    }
+
+    /* Rótulo de seção no menu */
+    .nav-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--cinza-muted);
+      padding: 8px 8px 4px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    /* Item do menu */
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--cinza-texto);
+      transition: background 0.15s, color 0.15s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .nav-item:hover {
+      background: var(--cinza-2);
+      color: #111827;
+    }
+
+    /* Estado ativo — aba selecionada */
+    .nav-item.active {
+      background: var(--roxo-bg);
+      color: var(--roxo-medio);
+      font-weight: 600;
+    }
+
+    .nav-item i {
+      font-size: 14px;
+      width: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Badge de pendência (ex: Financeiro) */
+    .nav-badge {
+      margin-left: auto;
+      background: var(--vermelho);
+      color: white;
+      font-size: 9px;
+      font-weight: 700;
+      border-radius: 9px;
+      min-width: 16px;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    .sidebar-divider {
+      height: 1px;
+      background: var(--cinza-border);
+      margin: 10px 4px;
+    }
+
+    /* =============================================
+       CONTEÚDO PRINCIPAL
+    ============================================= */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      background: var(--cinza-2);
+    }
+
+    /* Cada seção é ocultada/exibida pelo JavaScript */
+    .tab-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =============================================
+       COMPONENTES REUTILIZÁVEIS
+    ============================================= */
+
+    /* Cabeçalho de página */
+    .page-header {
+      margin-bottom: 20px;
+    }
+
+    .page-header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .page-header p {
+      font-size: 13px;
+      color: var(--cinza-texto);
+      margin-top: 2px;
+    }
+
+    /* Banner de alerta/aviso */
+    .alert-banner {
+      background: var(--roxo-bg);
+      border: 1px solid var(--roxo-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .alert-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .alert-icon {
+      background: var(--roxo-medio);
+      color: white;
+      border-radius: 8px;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .alert-banner p {
+      font-size: 13px;
+      font-weight: 600;
+      color: #3B0764;
+    }
+
+    .alert-banner small {
+      font-size: 11px;
+      color: var(--roxo-medio);
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Grids de cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    /* Card base */
+    .card {
+      background: #FFFFFF;
+      border: 1px solid var(--cinza-border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .card-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--cinza-muted);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 8px;
+    }
+
+    .card-meta {
+      font-size: 12px;
+      color: var(--cinza-texto);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Borda lateral colorida nos cards */
+    .accent-purple { border-left: 4px solid var(--roxo-claro); border-radius: 0 12px 12px 0; }
+    .accent-green  { border-left: 4px solid var(--verde); border-radius: 0 12px 12px 0; }
+    .accent-amber  { border-left: 4px solid var(--amarelo); border-radius: 0 12px 12px 0; }
+    .accent-red    { border-left: 4px solid var(--vermelho); border-radius: 0 12px 12px 0; }
+
+    /* Título de seção interna */
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Divisor horizontal */
+    .divider {
+      height: 1px;
+      background: var(--cinza-border);
+      margin: 20px 0;
+    }
+
+    /* =============================================
+       BADGES / ETIQUETAS
+    ============================================= */
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .badge-purple { background: var(--roxo-bg);   color: var(--roxo-medio); }
+    .badge-blue   { background: var(--azul-bg);   color: var(--azul-text); }
+    .badge-green  { background: var(--verde-bg);  color: var(--verde-text); }
+    .badge-amber  { background: var(--amarelo-bg);color: var(--amarelo-text); }
+    .badge-gray   { background: var(--cinza-2);   color: var(--cinza-texto); }
+
+    /* =============================================
+       MENÇÕES (SS, MS, MM, etc.)
+    ============================================= */
+    .mencao {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-right: 3px;
+    }
+
+    .mencao-ss { background: var(--verde-bg);    color: var(--verde-text); }
+    .mencao-ms { background: var(--azul-bg);     color: var(--azul-text); }
+    .mencao-mm { background: var(--amarelo-bg);  color: var(--amarelo-text); }
+    .mencao-nd { color: var(--cinza-muted); font-size: 12px; }
+
+    /* Cores de faltas */
+    .faltas-ok   { color: var(--verde);    font-weight: 600; }
+    .faltas-warn { color: var(--amarelo);  font-weight: 600; }
+    .faltas-crit { color: var(--vermelho); font-weight: 600; }
+
+    /* =============================================
+       TABELA DE NOTAS E FALTAS
+    ============================================= */
+    .grade-table {
+      background: #FFFFFF;
+      border: 1px solid var(--cinza-border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .grade-table table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .grade-table th {
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 700;
+      font-size: 10px;
+      color: var(--cinza-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--cinza-border);
+      background: var(--cinza-1);
+    }
+
+    .grade-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--cinza-border);
+      color: #111827;
+    }
+
+    .grade-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .grade-table tr:hover td {
+      background: var(--cinza-1);
+    }
+
+    /* =============================================
+       BARRA DE PROGRESSO
+    ============================================= */
+    .progress-bar {
+      height: 5px;
+      background: var(--cinza-2);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: var(--roxo-claro);
+      transition: width 0.5s ease;
+    }
+
+    /* =============================================
+       CARDS DE CURSOS (Sala Online)
+    ============================================= */
+    .curso-card {
+      background: #FFFFFF;
+      border: 1px solid var(--cinza-border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .curso-card:hover {
+      box-shadow: 0 4px 12px rgba(76, 29, 149, 0.08);
+      border-color: var(--roxo-border);
+      cursor: pointer;
+    }
+
+    .curso-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .prog-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--cinza-texto);
+      margin-bottom: 4px;
+    }
+
+    /* =============================================
+       CARDS DE VAGAS (Carreiras)
+    ============================================= */
+    .vaga-card {
+      background: #FFFFFF;
+      border: 1px solid var(--cinza-border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: box-shadow 0.2s;
+    }
+
+    .vaga-card:hover {
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+
+    .vaga-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .vaga-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .vaga-empresa {
+      font-size: 12px;
+      color: var(--cinza-texto);
+      margin-top: 2px;
+    }
+
+    .vaga-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .vaga-tag {
+      font-size: 11px;
+      color: var(--cinza-texto);
+      background: var(--cinza-2);
+      border: 1px solid var(--cinza-border);
+      border-radius: 4px;
+      padding: 3px 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* =============================================
+       CARDS DE ENTREVISTAS
+    ============================================= */
+    .interview-item {
+      background: #FFFFFF;
+      border: 1px solid var(--cinza-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+      transition: box-shadow 0.2s;
+    }
+
+    .interview-item:hover {
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    /* Bloco de data (calendário) */
+    .date-block {
+      background: var(--roxo-bg);
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+      flex-shrink: 0;
+      min-width: 46px;
+    }
+
+    .date-block .month {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--roxo-medio);
+      text-transform: uppercase;
+    }
+
+    .date-block .day {
+      font-size: 20px;
+      font-weight: 700;
+      color: #3B0764;
+      line-height: 1.1;
+    }
+
+    /* Bloco de data para entrevistas passadas */
+    .date-block-past {
+      background: var(--cinza-2);
+    }
+
+    .date-block-past .month { color: var(--cinza-muted); }
+    .date-block-past .day   { color: var(--cinza-texto); }
+
+    .interview-info {
+      flex: 1;
+    }
+
+    .interview-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .interview-meta {
+      font-size: 12px;
+      color: var(--cinza-texto);
+      margin-top: 3px;
+    }
+
+    /* Status das entrevistas */
+    .status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .status-agendada { background: var(--amarelo-bg); color: #92400E; }
+    .status-analise  { background: var(--azul-bg);   color: var(--azul-text); }
+    .status-aprovado { background: var(--verde-bg);  color: var(--verde-text); }
+
+    /* =============================================
+       BOTÕES
+    ============================================= */
+    .btn-primary {
+      background: var(--roxo-escuro);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-family: inherit;
+    }
+
+    .btn-primary:hover {
+      background: #3B0764;
+    }
+
+    .btn-outline {
+      background: none;
+      border: 1.5px solid var(--roxo-escuro);
+      color: var(--roxo-escuro);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-family: inherit;
+    }
+
+    .btn-outline:hover {
+      background: var(--roxo-bg);
+    }
+
+    .btn-danger {
+      background: var(--vermelho);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-family: inherit;
+    }
+
+    .btn-danger:hover {
+      background: #B91C1C;
+    }
+
+    /* =============================================
+       ITEM DE AVISO (timeline simplificada)
+    ============================================= */
+    .aviso-item {
+      background: #FFFFFF;
+      border: 1px solid var(--cinza-border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      transition: background 0.15s;
+      cursor: pointer;
+    }
+
+    .aviso-item:hover {
+      background: var(--cinza-1);
+    }
+
+    .aviso-item .aviso-titulo {
+      font-size: 13px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .aviso-item .aviso-meta {
+      font-size: 11px;
+      color: var(--cinza-muted);
+      margin-top: 2px;
+    }
+
+    /* =============================================
+       LEGENDA DE MENÇÕES
+    ============================================= */
+    .legenda {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .legenda-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--cinza-texto);
+    }
+
+    /* =============================================
+       CARDS DE SECRETARIA VIRTUAL
+    ============================================= */
+    .secretaria-card {
+      background: #FFFFFF;
+      border: 1px solid var(--cinza-border);
+      border-radius: 12px;
+      padding: 18px;
+      cursor: pointer;
+      transition: box-shadow 0.2s, border-color 0.2s;
+      text-align: left;
+      width: 100%;
+      font-family: inherit;
+    }
+
+    .secretaria-card:hover {
+      box-shadow: 0 4px 16px rgba(76, 29, 149, 0.1);
+      border-color: var(--roxo-border);
+    }
+
+    .secretaria-card i {
+      font-size: 22px;
+      color: var(--roxo-medio);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .secretaria-card .card-title {
+      margin-bottom: 4px;
+    }
+
+    /* =============================================
+       RESPONSIVO — telas menores
+    ============================================= */
+    @media (max-width: 900px) {
+      .sidebar {
+        display: none; /* esconde sidebar em mobile */
+      }
+
+      .grid-3 {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .nav-right .user-info {
+        display: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .content {
+        padding: 16px;
+      }
+
+      .alert-banner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <!-- =============================================
+         NAVBAR — Barra superior
+    ============================================= -->
+    <nav class="navbar">
+      <span class="logo">CE<span>U</span>B</span>
+
+      <div class="nav-right">
+        <!-- Botão de notificações com contagem -->
+        <button class="notif-btn" title="Notificações">
+          <i class="fa-regular fa-bell"></i>
+          <span class="notif-badge">80</span>
+        </button>
+
+        <!-- Informações do usuário + avatar -->
+        <div class="user-info">
+          <p class="nome">Wendel Nascimento Cavalcante</p>
+          <p class="curso">Engenharia de Software · Noturno</p>
+        </div>
+        <div class="avatar" title="Perfil">WN</div>
+      </div>
+    </nav>
+
+    <!-- =============================================
+         LAYOUT: SIDEBAR + CONTEÚDO
+    ============================================= -->
+    <div class="layout">
+
+      <!-- MENU LATERAL ESQUERDO -->
+      <aside class="sidebar">
+
+        <div class="nav-label">Principal</div>
+
+        <!-- Cada botão chama switchTab() com o ID da seção -->
+        <button class="nav-item active" onclick="switchTab('dashboard', this)">
+          <i class="fa-solid fa-house"></i> Home
+        </button>
+
+        <button class="nav-item" onclick="switchTab('academico', this)">
+          <i class="fa-solid fa-graduation-cap"></i> Acadêmico
+        </button>
+
+        <button class="nav-item" onclick="switchTab('salavirtual', this)">
+          <i class="fa-solid fa-laptop"></i> Sala Online
+        </button>
+
+        <div class="sidebar-divider"></div>
+        <div class="nav-label">Serviços</div>
+
+        <button class="nav-item" onclick="switchTab('carreiras', this)">
+          <i class="fa-solid fa-briefcase"></i> Carreiras
+        </button>
+
+        <button class="nav-item" onclick="switchTab('entrevistas', this)">
+          <i class="fa-solid fa-calendar-days"></i> Entrevistas
+        </button>
+
+        <button class="nav-item" onclick="switchTab('matricula', this)">
+          <i class="fa-solid fa-square-check"></i> Matrícula
+        </button>
+
+        <div class="sidebar-divider"></div>
+        <div class="nav-label">Suporte</div>
+
+        <button class="nav-item" onclick="switchTab('biblioteca', this)">
+          <i class="fa-solid fa-book-open"></i> Biblioteca
+        </button>
+
+        <button class="nav-item" onclick="switchTab('financeiro', this)">
+          <i class="fa-solid fa-circle-dollar-to-slot"></i> Financeiro
+          <span class="nav-badge">1</span>
+        </button>
+
+        <button class="nav-item" onclick="switchTab('secretaria', this)">
+          <i class="fa-solid fa-inbox"></i> Secretaria
+        </button>
+
+      </aside>
+
+      <!-- ÁREA PRINCIPAL DE CONTEÚDO -->
+      <main class="content">
+
+        <!-- ==========================================
+             ABA: HOME / DASHBOARD
+        =========================================== -->
+        <section id="tab-dashboard" class="tab-section active">
+
+          <div class="page-header">
+            <h1>Olá, Wendel! 👋</h1>
+            <p>Engenharia de Software · Noturno · Taguatinga II · RA 22510078</p>
+          </div>
+
+          <!-- Alerta de matrícula -->
+          <div class="alert-banner">
+            <div class="alert-banner-left">
+              <div class="alert-icon">
+                <i class="fa-solid fa-calendar-check"></i>
+              </div>
+              <div>
+                <p>Matrícula — Regime Especial (Férias) 1º/2026</p>
+                <small>Período: 15/06 a 29/06/2026 · Férias em andamento · Encerra em breve!</small>
+              </div>
+            </div>
+            <button class="btn-primary">Fazer matrícula</button>
+          </div>
+
+          <!-- Cards de resumo -->
+          <div class="grid-2">
+            <div class="card accent-purple">
+              <div class="card-label">Próxima aula · Qua 19:10</div>
+              <div class="card-title">Metodologia de Desenv. de Sistemas</div>
+              <div class="card-meta">
+                <i class="fa-solid fa-location-dot"></i> Aca-174 · Informática · Taguatinga II
+              </div>
+            </div>
+
+            <div class="card accent-green">
+              <div class="card-label">Última menção lançada</div>
+              <div class="card-title">Análise e Proj. de Sistemas</div>
+              <div class="card-meta">
+                Menção final:
+                <span class="mencao mencao-ss" style="margin-left: 6px;">SS</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alertas de falta -->
+          <div class="divider"></div>
+          <div class="section-title">
+            <i class="fa-solid fa-triangle-exclamation" style="color: var(--amarelo);"></i>
+            Atenção — disciplinas com muitas faltas
+          </div>
+
+          <div class="grid-2">
+            <div class="card accent-amber">
+              <div class="card-label">9 / 15 faltas (60%)</div>
+              <div class="card-title">Met. Desenv. de Sistemas</div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 60%; background: var(--amarelo);"></div>
+              </div>
+            </div>
+
+            <div class="card accent-amber">
+              <div class="card-label">9 / 15 faltas (60%)</div>
+              <div class="card-title">Cálculo para Computação</div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 60%; background: var(--amarelo);"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Avisos recentes (substitui a timeline poluída) -->
+          <div class="divider"></div>
+          <div class="section-title">
+            <i class="fa-solid fa-bell" style="color: var(--roxo-claro);"></i>
+            Avisos recentes
+          </div>
+
+          <div class="aviso-item">
+            <div>
+              <div class="aviso-titulo">[CEUB Carreiras] Novidade: banco de vagas de estágio</div>
+              <div class="aviso-meta">Prof. Juliana Nóbrega · 25/06/2026</div>
+            </div>
+            <i class="fa-solid fa-chevron-right" style="color: var(--cinza-muted);"></i>
+          </div>
+
+          <div class="aviso-item">
+            <div>
+              <div class="aviso-titulo">Avaliação do Semestre Letivo 2026.1</div>
+              <div class="aviso-meta">Prof. Flavio Marques · 16/06/2026</div>
+            </div>
+            <i class="fa-solid fa-chevron-right" style="color: var(--cinza-muted);"></i>
+          </div>
+
+          <div class="aviso-item">
+            <div>
+              <div class="aviso-titulo">CEUB TI na Gringa! Trabalho remoto para o Exterior</div>
+              <div class="aviso-meta">Prof. Flavio Marques · 11/06/2026</div>
+            </div>
+            <i class="fa-solid fa-chevron-right" style="color: var(--cinza-muted);"></i>
+          </div>
+
+          <div class="aviso-item">
+            <div>
+              <div class="aviso-titulo">XPRIZE (Prêmio Google Gemini) — Construa um negócio real com IA</div>
+              <div class="aviso-meta">Prof. Flavio Marques · 08/06/2026</div>
+            </div>
+            <i class="fa-solid fa-chevron-right" style="color: var(--cinza-muted);"></i>
+          </div>
+
+        </section>
+
+        <!-- ==========================================
+             ABA: ACADÊMICO — Faltas e Menções
+        =========================================== -->
+        <section id="tab-academico" class="tab-section">
+
+          <div class="page-header">
+            <h1>Faltas e menções</h1>
+            <p>Semestre letivo 2026.1 · Engenharia de Software</p>
+          </div>
+
+          <div class="grade-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Disciplina</th>
+                  <th>Faltas</th>
+                  <th>Menções parciais</th>
+                  <th>Menção final</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>ALGA — Álg. Linear e Geom. Analítica</td>
+                  <td class="faltas-warn">5</td>
+                  <td><span class="mencao mencao-ms">MS</span></td>
+                  <td class="mencao-nd">—</td>
+                </tr>
+                <tr>
+                  <td>Análise e Proj. de Sistemas</td>
+                  <td class="faltas-ok">3</td>
+                  <td>
+                    <span class="mencao mencao-ss">SS</span>
+                    <span class="mencao mencao-ss">SS</span>
+                    <span class="mencao mencao-ss">SS</span>
+                  </td>
+                  <td class="mencao-nd">—</td>
+                </tr>
+                <tr>
+                  <td>Bootcamp I</td>
+                  <td class="faltas-ok">0</td>
+                  <td class="mencao-nd">—</td>
+                  <td class="mencao-nd">—</td>
+                </tr>
+                <tr>
+                  <td>Cálculo para Computação</td>
+                  <td class="faltas-crit">9</td>
+                  <td><span class="mencao mencao-ms">MS</span></td>
+                  <td class="mencao-nd">—</td>
+                </tr>
+                <tr>
+                  <td>Desenvolvimento Web</td>
+                  <td class="faltas-ok">3</td>
+                  <td><span class="mencao mencao-ms">MS</span></td>
+                  <td class="mencao-nd">—</td>
+                </tr>
+                <tr>
+                  <td>Fundamentos de Engenharia</td>
+                  <td class="faltas-ok">0</td>
+                  <td class="mencao-nd">—</td>
+                  <td class="mencao-nd">—</td>
+                </tr>
+                <tr>
+                  <td>Met. de Desenvolvimento de Sistemas</td>
+                  <td class="faltas-crit">9</td>
+                  <td>
+                    <span class="mencao mencao-ss">SS</span>
+                    <span class="mencao mencao-ss">SS</span>
+                  </td>
+                  <td class="mencao-nd">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Legenda de menções -->
+          <div class="section-title">
+            <i class="fa-solid fa-circle-info" style="color: var(--roxo-claro);"></i>
+            Legenda de menções
+          </div>
+          <div class="legenda">
+            <div class="legenda-item"><span class="mencao mencao-ss">SS</span> Superior (9,0 – 10,0)</div>
+            <div class="legenda-item"><span class="mencao mencao-ms">MS</span> Médio Superior (7,0 – 9,0)</div>
+            <div class="legenda-item"><span class="mencao mencao-mm">MM</span> Médio (5,0 – 7,0)</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Resumo de faltas críticas -->
+          <div class="section-title">
+            <i class="fa-solid fa-triangle-exclamation" style="color: var(--amarelo);"></i>
+            Disciplinas com risco de reprovação por falta
+          </div>
+          <div class="grid-2">
+            <div class="card accent-amber">
+              <div class="card-label">Cálculo para Computação · 9/15 faltas</div>
+              <div class="card-title">Limite: 25% · 6 faltas restantes</div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 60%; background: var(--amarelo);"></div>
+              </div>
+            </div>
+            <div class="card accent-amber">
+              <div class="card-label">Met. Desenv. de Sistemas · 9/15 faltas</div>
+              <div class="card-title">Limite: 25% · 6 faltas restantes</div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 60%; background: var(--amarelo);"></div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ==========================================
+             ABA: SALA ONLINE (LabVirtual / Moodle)
+        =========================================== -->
+        <section id="tab-salavirtual" class="tab-section">
+
+          <div class="page-header">
+            <h1>Sala online</h1>
+            <p>Cursos em andamento — 2026/1 · Campus Virtual e Taguatinga II</p>
+          </div>
+
+          <div class="grid-3">
+
+            <div class="curso-card">
+              <div class="curso-title">Bootcamp I · Turma C · Virtual</div>
+              <div class="prog-label"><span>Progresso</span><span style="font-weight: 700; color: var(--roxo-claro);">88%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width: 88%;"></div></div>
+            </div>
+
+            <div class="curso-card">
+              <div class="curso-title">Fundamentos de Engenharia · Turma B · Virtual</div>
+              <div class="prog-label"><span>Progresso</span><span style="font-weight: 700; color: var(--roxo-claro);">88%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width: 88%;"></div></div>
+            </div>
+
+            <div class="curso-card">
+              <div class="curso-title">Álgebra Linear · Turma UN · Taguatinga II</div>
+              <div class="prog-label"><span>Progresso</span><span style="font-weight: 700; color: var(--amarelo);">42%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width: 42%; background: var(--amarelo);"></div></div>
+            </div>
+
+            <div class="curso-card">
+              <div class="curso-title">Análise e Proj. de Sistemas · Turma B</div>
+              <div class="prog-label"><span>Progresso</span><span style="font-weight: 700; color: var(--amarelo);">57%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width: 57%; background: var(--amarelo);"></div></div>
+            </div>
+
+            <div class="curso-card">
+              <div class="curso-title">Cálculo para Computação · Turma B</div>
+              <div class="prog-label"><span>Progresso</span><span style="font-weight: 700; color: var(--verde);">100%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width: 100%; background: var(--verde);"></div></div>
+            </div>
+
+            <div class="curso-card">
+              <div class="curso-title">Desenvolvimento Web · Turma B</div>
+              <div class="prog-label"><span>Progresso</span><span style="font-weight: 700; color: var(--amarelo);">60%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width: 60%; background: var(--amarelo);"></div></div>
+            </div>
+
+            <div class="curso-card">
+              <div class="curso-title">Met. de Desenv. de Sistemas · Turma B</div>
+              <div class="prog-label"><span>Progresso</span><span style="font-weight: 700; color: var(--roxo-claro);">92%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width: 92%;"></div></div>
+            </div>
+
+            <div class="curso-card" style="border-style: dashed; background: var(--cinza-1); opacity: 0.7;">
+              <div class="curso-title" style="color: var(--cinza-muted);">Sala de Ambientação EAD</div>
+              <div class="prog-label"><span style="color: var(--cinza-muted);">Progresso</span><span style="color: var(--cinza-muted);">0%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width: 0%;"></div></div>
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- ==========================================
+             ABA: CARREIRAS — Vagas de Estágio
+        =========================================== -->
+        <section id="tab-carreiras" class="tab-section">
+
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+              <h1>Mural de vagas</h1>
+              <p>Oportunidades para alunos de Engenharia de Software</p>
+            </div>
+          </div>
+
+          <div class="grid-3">
+
+            <!-- Vaga 1 -->
+            <div class="vaga-card">
+              <div class="vaga-header">
+                <span class="badge badge-purple">Tecnologia</span>
+                <span style="font-size: 11px; color: var(--cinza-muted);">Hoje</span>
+              </div>
+              <div>
+                <div class="vaga-title">Estágio em Front-end (React)</div>
+                <div class="vaga-empresa">TechSolutions BR</div>
+              </div>
+              <div class="vaga-tags">
+                <span class="vaga-tag"><i class="fa-solid fa-house-laptop"></i> Remoto</span>
+                <span class="vaga-tag"><i class="fa-solid fa-money-bill-wave"></i> R$ 1.500/mês</span>
+              </div>
+              <button class="btn-primary" style="width: 100%;">Ver detalhes</button>
+            </div>
+
+            <!-- Vaga 2 -->
+            <div class="vaga-card">
+              <div class="vaga-header">
+                <span class="badge badge-blue">Dados</span>
+                <span style="font-size: 11px; color: var(--cinza-muted);">Ontem</span>
+              </div>
+              <div>
+                <div class="vaga-title">Estagiário de Dados (SQL/Python)</div>
+                <div class="vaga-empresa">Banco Nacional</div>
+              </div>
+              <div class="vaga-tags">
+                <span class="vaga-tag"><i class="fa-solid fa-building"></i> Presencial (BSB)</span>
+                <span class="vaga-tag"><i class="fa-solid fa-money-bill-wave"></i> R$ 1.800/mês</span>
+              </div>
+              <button class="btn-outline" style="width: 100%;">Ver detalhes</button>
+            </div>
+
+            <!-- Vaga 3 -->
+            <div class="vaga-card">
+              <div class="vaga-header">
+                <span class="badge badge-green">Backend</span>
+                <span style="font-size: 11px; color: var(--cinza-muted);">23/06</span>
+              </div>
+              <div>
+                <div class="vaga-title">Estágio Dev Backend (Java/Spring)</div>
+                <div class="vaga-empresa">GovTech Brasil</div>
+              </div>
+              <div class="vaga-tags">
+                <span class="vaga-tag"><i class="fa-solid fa-arrows-turn-to-dots"></i> Híbrido</span>
+                <span class="vaga-tag"><i class="fa-solid fa-money-bill-wave"></i> R$ 2.000/mês</span>
+              </div>
+              <button class="btn-outline" style="width: 100%;">Ver detalhes</button>
+            </div>
+
+            <!-- Vaga 4 -->
+            <div class="vaga-card">
+              <div class="vaga-header">
+                <span class="badge badge-amber">Mobile</span>
+                <span style="font-size: 11px; color: var(--cinza-muted);">20/06</span>
+              </div>
+              <div>
+                <div class="vaga-title">Estágio Desenvolvimento Mobile (React Native)</div>
+                <div class="vaga-empresa">Fintech Voe</div>
+              </div>
+              <div class="vaga-tags">
+                <span class="vaga-tag"><i class="fa-solid fa-house-laptop"></i> Remoto</span>
+                <span class="vaga-tag"><i class="fa-solid fa-money-bill-wave"></i> R$ 1.600/mês</span>
+              </div>
+              <button class="btn-outline" style="width: 100%;">Ver detalhes</button>
+            </div>
+
+            <!-- Vaga 5 -->
+            <div class="vaga-card">
+              <div class="vaga-header">
+                <span class="badge badge-gray">QA</span>
+                <span style="font-size: 11px; color: var(--cinza-muted);">18/06</span>
+              </div>
+              <div>
+                <div class="vaga-title">Estágio em QA / Testes de Software</div>
+                <div class="vaga-empresa">Totvs Brasília</div>
+              </div>
+              <div class="vaga-tags">
+                <span class="vaga-tag"><i class="fa-solid fa-arrows-turn-to-dots"></i> Híbrido</span>
+                <span class="vaga-tag"><i class="fa-solid fa-money-bill-wave"></i> R$ 1.400/mês</span>
+              </div>
+              <button class="btn-outline" style="width: 100%;">Ver detalhes</button>
+            </div>
+
+            <!-- Vaga 6 -->
+            <div class="vaga-card">
+              <div class="vaga-header">
+                <span class="badge badge-purple">IA</span>
+                <span style="font-size: 11px; color: var(--cinza-muted);">15/06</span>
+              </div>
+              <div>
+                <div class="vaga-title">Estágio em Inteligência Artificial (Python/ML)</div>
+                <div class="vaga-empresa">StartupLab DF</div>
+              </div>
+              <div class="vaga-tags">
+                <span class="vaga-tag"><i class="fa-solid fa-house-laptop"></i> Remoto</span>
+                <span class="vaga-tag"><i class="fa-solid fa-money-bill-wave"></i> R$ 2.200/mês</span>
+              </div>
+              <button class="btn-outline" style="width: 100%;">Ver detalhes</button>
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- ==========================================
+             ABA: ENTREVISTAS — Processos Seletivos
+        =========================================== -->
+        <section id="tab-entrevistas" class="tab-section">
+
+          <div class="page-header">
+            <h1>Minhas entrevistas</h1>
+            <p>Processos seletivos em andamento e concluídos</p>
+          </div>
+
+          <!-- Entrevista futura agendada -->
+          <div class="interview-item">
+            <div class="date-block">
+              <div class="month">JUN</div>
+              <div class="day">28</div>
+            </div>
+            <div class="interview-info">
+              <div class="interview-title">Entrevista técnica — Front-end (React)</div>
+              <div class="interview-meta">
+                TechSolutions BR · 14:30 – 15:30 · Google Meet
+              </div>
+            </div>
+            <span class="status-badge status-agendada">
+              <i class="fa-regular fa-clock"></i> Agendada
+            </span>
+          </div>
+
+          <!-- Entrevista em análise -->
+          <div class="interview-item">
+            <div class="date-block">
+              <div class="month">JUL</div>
+              <div class="day">3</div>
+            </div>
+            <div class="interview-info">
+              <div class="interview-title">Teste técnico online — Análise de Dados</div>
+              <div class="interview-meta">
+                Banco Nacional · Prazo até 23:59
+              </div>
+            </div>
+            <span class="status-badge status-analise">
+              <i class="fa-solid fa-rotate"></i> Em análise
+            </span>
+          </div>
+
+          <!-- Entrevista concluída com sucesso -->
+          <div class="interview-item" style="opacity: 0.65;">
+            <div class="date-block date-block-past">
+              <div class="month">JUN</div>
+              <div class="day">15</div>
+            </div>
+            <div class="interview-info">
+              <div class="interview-title">Bate-papo com RH — Processo Seletivo</div>
+              <div class="interview-meta">
+                Fintech Voe · Finalizado
+              </div>
+            </div>
+            <span class="status-badge status-aprovado">
+              <i class="fa-solid fa-check"></i> Aprovado
+            </span>
+          </div>
+
+        </section>
+
+        <!-- ==========================================
+             ABA: MATRÍCULA
+        =========================================== -->
+        <section id="tab-matricula" class="tab-section">
+
+          <div class="page-header">
+            <h1>Matrícula</h1>
+            <p>Regime Especial de Férias · 1º semestre 2026</p>
+          </div>
+
+          <div class="alert-banner" style="background: var(--amarelo-bg); border-color: #FCD34D;">
+            <div class="alert-banner-left">
+              <div class="alert-icon" style="background: var(--amarelo);">
+                <i class="fa-regular fa-clock"></i>
+              </div>
+              <div>
+                <p style="color: var(--amarelo-text);">Período de férias em andamento</p>
+                <small style="color: #92400E;">Início 15/06 · Término 29/06/2026 · Encerra em breve</small>
+              </div>
+            </div>
+            <button class="btn-primary">Fazer matrícula</button>
+          </div>
+
+          <div class="card">
+            <div class="card-label">Situação acadêmica</div>
+            <div class="card-title">Matriculado — 1º Semestre 2026</div>
+            <div class="card-meta" style="margin-top: 6px;">
+              <i class="fa-solid fa-id-badge"></i> RA 22510078 · Engenharia de Software · Noturno · Taguatinga II
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ==========================================
+             ABA: BIBLIOTECA
+        =========================================== -->
+        <section id="tab-biblioteca" class="tab-section">
+
+          <div class="page-header">
+            <h1>Biblioteca</h1>
+            <p>Acervo digital e empréstimos de livros</p>
+          </div>
+
+          <div class="grid-2">
+            <div class="card" style="text-align: center; padding: 32px;">
+              <i class="fa-solid fa-book-open" style="font-size: 36px; color: var(--roxo-claro); margin-bottom: 12px; display: block;"></i>
+              <div class="card-title">Minha Biblioteca Virtual</div>
+              <p style="font-size: 12px; color: var(--cinza-texto); margin-bottom: 16px;">Acervo Pearson e editoras parceiras</p>
+              <button class="btn-primary">Acessar acervo</button>
+            </div>
+
+            <div class="card" style="text-align: center; padding: 32px;">
+              <i class="fa-solid fa-building-columns" style="font-size: 36px; color: var(--roxo-claro); margin-bottom: 12px; display: block;"></i>
+              <div class="card-title">Biblioteca Física</div>
+              <p style="font-size: 12px; color: var(--cinza-texto); margin-bottom: 16px;">Renovação de empréstimos e reservas</p>
+              <button class="btn-outline">Ver empréstimos</button>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ==========================================
+             ABA: FINANCEIRO
+        =========================================== -->
+        <section id="tab-financeiro" class="tab-section">
+
+          <div class="page-header">
+            <h1>Financeiro</h1>
+            <p>Boletos, mensalidades e situação financeira</p>
+          </div>
+
+          <!-- Alerta de pendência financeira -->
+          <div class="alert-banner" style="background: var(--vermelho-bg); border-color: #FECACA;">
+            <div class="alert-banner-left">
+              <div class="alert-icon" style="background: var(--vermelho);">
+                <i class="fa-solid fa-file-invoice-dollar"></i>
+              </div>
+              <div>
+                <p style="color: var(--vermelho-text);">Você tem 1 parcela em aberto</p>
+                <small style="color: #991B1B;">Regularize para garantir a matrícula do próximo semestre</small>
+              </div>
+            </div>
+            <button class="btn-danger">Emitir boleto</button>
+          </div>
+
+          <div class="card">
+            <div class="card-label">Situação financeira</div>
+            <div class="card-title">1 pendência identificada</div>
+            <div class="card-meta" style="color: var(--vermelho); margin-top: 4px;">
+              <i class="fa-solid fa-circle-exclamation"></i>
+              Regularize o boleto para não ter problemas na matrícula
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ==========================================
+             ABA: SECRETARIA VIRTUAL
+        =========================================== -->
+        <section id="tab-secretaria" class="tab-section">
+
+          <div class="page-header">
+            <h1>Secretaria virtual</h1>
+            <p>Solicitações, documentos e atendimento acadêmico</p>
+          </div>
+
+          <div class="grid-2">
+
+            <button class="secretaria-card">
+              <i class="fa-regular fa-file-lines"></i>
+              <div class="card-title">Histórico acadêmico</div>
+              <div class="card-meta">Emissão e validação de documentos</div>
+            </button>
+
+            <button class="secretaria-card">
+              <i class="fa-solid fa-right-left"></i>
+              <div class="card-title">Aproveitamento de disciplinas</div>
+              <div class="card-meta">Solicitação e acompanhamento</div>
+            </button>
+
+            <button class="secretaria-card">
+              <i class="fa-solid fa-certificate"></i>
+              <div class="card-title">Declaração de matrícula</div>
+              <div class="card-meta">Documento de vínculo acadêmico ativo</div>
+            </button>
+
+            <button class="secretaria-card">
+              <i class="fa-solid fa-message"></i>
+              <div class="card-title">Ouvidoria</div>
+              <div class="card-meta">Sugestões, elogios e reclamações</div>
+            </button>
+
+            <button class="secretaria-card">
+              <i class="fa-solid fa-rotate"></i>
+              <div class="card-title">Trancamento de disciplina</div>
+              <div class="card-meta">Solicitar trancamento no período vigente</div>
+            </button>
+
+            <button class="secretaria-card">
+              <i class="fa-regular fa-calendar-check"></i>
+              <div class="card-title">Revisão de prova</div>
+              <div class="card-meta">Solicitar revisão de avaliações</div>
+            </button>
+
+          </div>
+
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- =============================================
+       JAVASCRIPT — Navegação entre abas
+  ============================================= -->
+  <script>
+    /**
+     * switchTab — alterna a exibição das seções
+     * @param {string} id  — ID da seção (sem o prefixo "tab-")
+     * @param {HTMLElement} btn — botão clicado no menu
+     */
+    function switchTab(id, btn) {
+
+      // 1. Oculta TODAS as seções
+      const secoes = document.querySelectorAll('.tab-section');
+      secoes.forEach(function(secao) {
+        secao.classList.remove('active');
+      });
+
+      // 2. Remove o estado ativo de TODOS os itens do menu
+      const navItems = document.querySelectorAll('.nav-item');
+      navItems.forEach(function(item) {
+        item.classList.remove('active');
+      });
+
+      // 3. Mostra apenas a seção clicada
+      const secaoAlvo = document.getElementById('tab-' + id);
+      if (secaoAlvo) {
+        secaoAlvo.classList.add('active');
+      }
+
+      // 4. Ativa visualmente o botão clicado
+      if (btn) {
+        btn.classList.add('active');
+      }
+    }
+  </script>
+
+</body>
+</html>
